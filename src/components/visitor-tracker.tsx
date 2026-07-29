@@ -1,0 +1,3 @@
+"use client";
+import { useEffect } from "react";import { usePathname } from "next/navigation";
+export function VisitorTracker(){const path=usePathname();useEffect(()=>{if(path.startsWith("/admin"))return;let id=localStorage.getItem("pc_visitor");if(!id){id=crypto.randomUUID();localStorage.setItem("pc_visitor",id);}const key=`pc_view_${path}`;const last=Number(sessionStorage.getItem(key)||0);if(Date.now()-last<30000)return;sessionStorage.setItem(key,String(Date.now()));fetch("/api/track",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path,visitorId:id,referrer:document.referrer}),keepalive:true}).catch(()=>undefined);},[path]);return null;}

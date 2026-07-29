@@ -1,0 +1,9 @@
+import { Mail, Phone } from "lucide-react";
+import db, { type Submission } from "@/lib/db";
+import { updateSubmissionStatus } from "@/app/admin/actions";
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Submissions" };
+export default function SubmissionsPage() {
+  const items = db.prepare("SELECT * FROM submissions ORDER BY CASE status WHEN 'new' THEN 0 WHEN 'contacted' THEN 1 WHEN 'quoted' THEN 2 ELSE 3 END, created_at DESC").all() as Submission[];
+  return <><div className="admin-page-heading"><div><p>Lead management</p><h1 className="display">Submissions</h1></div><span>{items.length} total enquiries</span></div><section className="admin-panel"><div className="admin-panel-head"><div><p>Website contact form</p><h2>Enquiry inbox</h2></div></div>{items.length?<div className="submission-list">{items.map(item=><article className="submission-card" key={item.id}><div className="submission-card-head"><div className="lead-avatar">{item.name[0]}</div><div><h3>{item.name}</h3><p>{item.company||"Direct client"} · {item.service||"General enquiry"}</p></div><span className={`status status-${item.status}`}>{item.status}</span></div><p className="submission-message">{item.message||"No additional project details provided."}</p><div className="submission-meta"><a href={`mailto:${item.email}`}><Mail />{item.email}</a><a href={`tel:${item.phone}`}><Phone />{item.phone}</a><time>{new Date(item.created_at+"Z").toLocaleString()}</time></div><form action={updateSubmissionStatus}><input type="hidden" name="id" value={item.id}/><select name="status" defaultValue={item.status}>{["new","contacted","quoted","closed"].map(status=><option value={status} key={status}>{status[0].toUpperCase()+status.slice(1)}</option>)}</select><button>Update status</button></form></article>)}</div>:<div className="admin-empty">No form submissions yet.</div>}</section></>;
+}
